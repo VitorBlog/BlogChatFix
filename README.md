@@ -1,34 +1,59 @@
-# BlogChatFix 🗨️
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/blogchatfix?style=for-the-badge&logo=modrinth)](https://modrinth.com/mod/blogchatfix)
+# BlogChatFix
 
-**BlogChatFix** is a tiny Fabric client mod that fixes the annoying Linux chat bug ([MC-122477](https://bugs.mojang.com/browse/MC-122477)) where opening chat sometimes types `'t'` (or another key if rebound). It seems to happen only on Linux/GNU.
+[![CI](https://img.shields.io/github/actions/workflow/status/KHOSROW-II/BlogChatFix/ci.yml?branch=main&label=CI)](https://github.com/KHOSROW-II/BlogChatFix/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/KHOSROW-II/BlogChatFix/codeql.yml?branch=main&label=CodeQL)](https://github.com/KHOSROW-II/BlogChatFix/actions/workflows/codeql.yml)
+[![Modrinth Downloads](https://img.shields.io/modrinth/dt/blogchatfix?logo=modrinth)](https://modrinth.com/mod/blogchatfix)
 
-## How It Works ⚙️
+BlogChatFix is a small **client-side Fabric mod** for the Linux chat-input issue tracked as [MC-122477](https://bugs.mojang.com/browse/MC-122477). It prevents a stale character event from being inserted into chat immediately after the chat screen opens.
 
-The fix works by adding a small delay before allowing typing in chat. This prevents the first character from being accidentally typed when the chat opens.
+## Compatibility
 
-## To-Do 📝
+- Minecraft Java Edition **1.21.11**
+- Fabric Loader **0.19.4 or newer**
+- Java **21 or newer**
+- Fabric API is not required
+- Client-side only; do not install it on a dedicated server
 
-* Implement support to 1.13 <-> 1.18
-* Make Mojang fix this
+## What the fix does
 
-## Contributing 🤝
+When the chat screen initializes, BlogChatFix tracks its actual `ChatScreen.chatField` widget and guards that widget for **50 milliseconds**. Stale character events are consumed during that short window. The guard is cleared when the chat screen is removed.
 
-I’m not a mod developer, so **your help is welcome!**
+The guard is tied to the chat screen's own `TextFieldWidget`, so unrelated search boxes, inventory fields, signs, and other UI text fields are not suppressed. It does not change Linux desktop key-repeat settings.
 
-* Want to fix bugs, improve code, or add features? Fork this repo, make your changes, and open a Pull Request.
-* Any feedback or suggestions are super appreciated!
+## Installation
 
-## License & Usage ⚖️
+1. Install Fabric Loader for Minecraft 1.21.11.
+2. Download the BlogChatFix JAR from [GitHub Releases](https://github.com/KHOSROW-II/BlogChatFix/releases). Before a release is published, download the JAR artifact from the latest successful [CI run](https://github.com/KHOSROW-II/BlogChatFix/actions/workflows/ci.yml).
+3. Put the JAR in the client instance's `mods` directory.
+4. Launch the Fabric profile.
 
-This mod is licensed under **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**.
+## Build and test
 
-You are free to:
+Requirements: JDK 21 and network access to Gradle and Fabric Maven.
 
-* Use, modify, and redistribute this mod, including in **modpacks** and **YouTube videos**.
+```bash
+./gradlew clean build
+```
 
-You may **not**:
+The remapped client mod JAR is written to `build/libs/`. The Gradle build runs deterministic unit tests for the input-guard timing. GitHub Actions additionally validates the packaged JAR metadata and required classes.
 
-* Sell this mod or any derivative works for profit.
+## Automation and security
 
-Please give credit where possible and respect the non-commercial restriction.**
+GitHub Actions provides:
+
+- Linux, Windows, and macOS build verification on pushes and pull requests.
+- Unit tests and packaged-JAR metadata checks.
+- Scheduled nightly client builds.
+- CodeQL analysis for Java.
+- Dependency review for pull requests.
+- Gradle dependency graph submission when the repository's Dependency Graph feature is enabled.
+- Release asset publishing for an existing GitHub Release.
+- Weekly Dependabot updates for Gradle and GitHub Actions.
+
+For dependency submission, enable **Dependency graph** in the repository's Settings → Code security and analysis.
+
+## Credits and license
+
+This is a continuation of the original project by [VitorBlog](https://github.com/VitorBlog/BlogChatFix). Original attribution is retained.
+
+BlogChatFix is distributed under **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**. See [LICENSE.txt](LICENSE.txt). Preserve attribution and the non-commercial restriction when redistributing modified versions.
