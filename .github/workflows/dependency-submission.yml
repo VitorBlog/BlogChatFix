@@ -1,0 +1,43 @@
+name: Dependency Submission
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "13 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-submission-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit Gradle dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Submit Gradle dependency graph
+        if: env.GITHUB_DEPENDENCY_GRAPH_ENABLED == 'true'
+        uses: gradle/actions/dependency-submission@v6
+        with:
+          dependency-graph: generate-and-submit
+
+      - name: Explain why submission was skipped
+        if: env.GITHUB_DEPENDENCY_GRAPH_ENABLED != 'true'
+        run: |
+          echo "Dependency graph submission was skipped because GitHub Dependency Graph is disabled for this repository." >> "$GITHUB_STEP_SUMMARY"
+          echo "Enable it in Settings > Code security and analysis, then rerun this workflow." >> "$GITHUB_STEP_SUMMARY"

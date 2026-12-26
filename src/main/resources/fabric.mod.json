@@ -1,22 +1,33 @@
 {
   "schemaVersion": 1,
   "id": "blogchatfix",
-  "version": "1.0.0",
+  "version": "${version}",
   "name": "BlogChatFix",
-  "environment": "*",
+  "description": "Prevents stale Linux keyboard and character input from leaking into newly opened screens.",
+  "authors": [
+    "VitorBlog",
+    "KHOSROW-II"
+  ],
+  "contact": {
+    "sources": "https://github.com/KHOSROW-II/BlogChatFix",
+    "issues": "https://github.com/KHOSROW-II/BlogChatFix/issues"
+  },
+  "license": "CC-BY-NC-4.0",
+  "environment": "client",
   "entrypoints": {
     "client": [
       "dev.vitorpaulo.chatfix.client.BlogChatFixClient"
-    ],
-    "main": [
-      "dev.vitorpaulo.chatfix.BlogChatFix"
     ]
   },
   "mixins": [
-    "blogchatfix.mixins.json",
-    "blogchatfix.client.mixins.json"
+    {
+      "config": "blogchatfix.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
-    "minecraft": ">=1.18"
+    "fabricloader": ">=0.19.4",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21"
   }
 }
